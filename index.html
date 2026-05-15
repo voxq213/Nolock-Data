@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nolock Admin - Database</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-panel">
+      <h2>Acceso privado</h2>
+      <p>Ingrese la contraseña para ver el panel.</p>
+      <input id="auth-password" type="password" placeholder="Contraseña" autocomplete="off" />
+      <button id="auth-submit" class="button button--primary" type="button">Entrar</button>
+      <p id="auth-error" class="auth-error" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="image.png" alt="Nolock logo" />
+        <div>
+          <p class="brand-title">Nolock</p>
+          <span class="brand-subtitle">Nolock DataBase</span>
+        </div>
+      </div>
+      <button class="button button--ghost">Go to panel</button>
+    </header>
+
+    <section class="hero-section">
+      <div class="hero-float"></div>
+      <div class="container hero-container">
+        <div class="hero-content">
+          <p class="eyebrow">Manage your Nolock database with full control</p>
+          <h1>Manage Nolock DataBase</h1>
+          <p>Add emails, credentials and buyer IDs with a modern admin dashboard designed for data management.</p>
+          <div class="hero-actions">
+            <button id="show-form" class="button button--primary" type="button">Add new</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="modal-overlay" class="modal-overlay hidden"></div>
+    <div id="modal-container" class="modal-container hidden">
+      <button id="close-modal" class="close-button" type="button">×</button>
+      <section class="modal-panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-label">New record</p>
+            <h2>Add buyer details</h2>
+          </div>
+        </div>
+        <form id="entry-form">
+          <div class="grid-2">
+            <div class="field">
+              <label for="email">Email address</label>
+              <input id="email" type="email" placeholder="example@domain.com" required />
+            </div>
+            <div class="field">
+              <label for="credential">Credential image</label>
+              <input id="credential" type="file" accept="image/*" />
+              <small class="field-note">Upload the buyer credential image here.</small>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="discordUser">Discord user</label>
+              <input id="discordUser" type="text" placeholder="Discord username#1234" required />
+            </div>
+            <div class="field">
+              <label for="notes">Notes</label>
+              <textarea id="notes" rows="4" placeholder="Additional notes (optional)"></textarea>
+            </div>
+          </div>
+          <div class="buttons">
+            <button type="submit" class="button button--primary">Save record</button>
+            <button type="button" id="clear-storage" class="button button--ghost">Clear all</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <main class="container main-content">
+      <section class="panel panel--list">
+        <div class="panel-header">
+          <div>
+            <p class="panel-label">Records</p>
+            <h2>Saved entries</h2>
+          </div>
+          <div class="actions">
+            <input id="search" type="search" placeholder="Search by email, Discord user or note" />
+            <button id="export-json" class="button button--ghost">Export JSON</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Credential</th>
+                <th>Discord user</th>
+                <th>Notes</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="entry-table"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
