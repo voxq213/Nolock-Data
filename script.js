@@ -1,3 +1,12 @@
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.6.0/firebase-app.js';
+import {
+  getDatabase,
+  ref,
+  set,
+  remove,
+  onValue,
+} from 'https://www.gstatic.com/firebasejs/10.6.0/firebase-database.js';
+
 const STORAGE_KEY = 'nolock-admin-data';
 const form = document.getElementById('entry-form');
 const emailInput = document.getElementById('email');
@@ -19,6 +28,26 @@ const authError = document.getElementById('auth-error');
 
 const AUTH_PASSWORD = 'nolock#J6w@R1kN';
 
+const firebaseConfig = {
+  apiKey: 'AIzaSyDHoyskmrDsWndx2WTwI3lL9KGiBYhRhVQ',
+  authDomain: 'nolockdata.firebaseapp.com',
+  databaseURL: 'https://nolockdata-default-rtdb.firebaseio.com',
+  projectId: 'nolockdata',
+  storageBucket: 'nolockdata.firebasestorage.app',
+  messagingSenderId: '61766631143',
+  appId: '1:61766631143:web:7c6a0db706687f340bec42',
+};
+
+const useFirebase = true;
+let database;
+let entriesRef;
+
+if (useFirebase) {
+  const app = initializeApp(firebaseConfig);
+  database = getDatabase(app);
+  entriesRef = ref(database, 'entries');
+}
+
 let entries = [];
 let editingId = null;
 let searchTimeout = null;
@@ -32,12 +61,23 @@ function debounce(func, delay) {
 }
 
 function loadEntries() {
+  if (useFirebase) {
+    onValue(entriesRef, (snapshot) => {
+      const data = snapshot.val();
+      entries = data ? Object.values(data) : [];
+      renderEntries();
+    });
+    return;
+  }
+
   const stored = localStorage.getItem(STORAGE_KEY);
   entries = stored ? JSON.parse(stored) : [];
 }
 
 function saveEntries() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  if (!useFirebase) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  }
 }
 
 function renderEntries() {
@@ -108,18 +148,33 @@ function getDuplicateError(email, discordUser, ignoreId = null) {
 }
 
 function addEntry(entry) {
+  if (useFirebase) {
+    set(ref(database, `entries/${entry.id}`), entry);
+    return;
+  }
+
   entries.unshift(entry);
   saveEntries();
   renderEntries();
 }
 
 function updateEntry(updated) {
+  if (useFirebase) {
+    set(ref(database, `entries/${updated.id}`), updated);
+    return;
+  }
+
   entries = entries.map((entry) => (entry.id === updated.id ? updated : entry));
   saveEntries();
   renderEntries();
 }
 
 function removeEntry(id) {
+  if (useFirebase) {
+    remove(ref(database, `entries/${id}`));
+    return;
+  }
+
   entries = entries.filter((entry) => entry.id !== id);
   saveEntries();
   renderEntries();
