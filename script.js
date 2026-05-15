@@ -62,11 +62,18 @@ function debounce(func, delay) {
 
 function loadEntries() {
   if (useFirebase) {
-    onValue(entriesRef, (snapshot) => {
-      const data = snapshot.val();
-      entries = data ? Object.values(data) : [];
-      renderEntries();
-    });
+    onValue(
+      entriesRef,
+      (snapshot) => {
+        const data = snapshot.val();
+        entries = data ? Object.values(data) : [];
+        renderEntries();
+      },
+      (error) => {
+        console.error('Firebase read failed:', error);
+        alert('No se pudo leer la base de datos. Revisa las reglas de Firebase.');
+      }
+    );
     return;
   }
 
@@ -149,7 +156,10 @@ function getDuplicateError(email, discordUser, ignoreId = null) {
 
 function addEntry(entry) {
   if (useFirebase) {
-    set(ref(database, `entries/${entry.id}`), entry);
+    set(ref(database, `entries/${entry.id}`), entry).catch((error) => {
+      console.error('Firebase write failed:', error);
+      alert('No se pudo guardar el registro. Revisa las reglas de Firebase.');
+    });
     return;
   }
 
@@ -160,7 +170,10 @@ function addEntry(entry) {
 
 function updateEntry(updated) {
   if (useFirebase) {
-    set(ref(database, `entries/${updated.id}`), updated);
+    set(ref(database, `entries/${updated.id}`), updated).catch((error) => {
+      console.error('Firebase update failed:', error);
+      alert('No se pudo actualizar el registro. Revisa las reglas de Firebase.');
+    });
     return;
   }
 
@@ -171,7 +184,10 @@ function updateEntry(updated) {
 
 function removeEntry(id) {
   if (useFirebase) {
-    remove(ref(database, `entries/${id}`));
+    remove(ref(database, `entries/${id}`)).catch((error) => {
+      console.error('Firebase delete failed:', error);
+      alert('No se pudo borrar el registro. Revisa las reglas de Firebase.');
+    });
     return;
   }
 
